@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <errno.h>
 
 #include "pa_ringbuffer.h"
 #include "conf.h"
@@ -20,16 +21,19 @@ void *fifo_thread(void *ptr)
     conf_t *conf = (conf_t *)ptr;
     ring_buffer_size_t size1, size2, available;
     void *data1, *data2;
-    int fd = open(conf->out_fifo, O_WRONLY);      // will block until reader is available
-    if (fd < 0) {
-        printf("failed to open %s, error %d\n", conf->out_fifo, fd);
-        return NULL;
-    }
+    int fd = -1;
 
-    // clear
-    PaUtil_AdvanceRingBufferReadIndex(&g_out_ringbuffer, PaUtil_GetRingBufferReadAvailable(&g_out_ringbuffer));
     while (!g_is_quit)
     {
+		if (fd < 0) {
+			fd = open(conf->out_fifo, O_WRONLY);      // will block until reader is available
+			if (fd < 0) {
+				printf("failed to open %s, error %d\n", conf->out_fifo, fd);
+				return NULL;
+			}
+			// clear
+			PaUtil_AdvanceRingBufferReadIndex(&g_out_ringbuffer, PaUtil_GetRingBufferReadAvailable(&g_out_ringbuffer));
+		}
         available = PaUtil_GetRingBufferReadAvailable(&g_out_ringbuffer);
         PaUtil_GetRingBufferReadRegions(&g_out_ringbuffer, available, &data1, &size1, &data2, &size2);
         if (size1 > 0) {
@@ -37,6 +41,11 @@ void *fifo_thread(void *ptr)
             // printf("write %d of %d\n", result / 2, size1);
             if (result > 0) {
                 PaUtil_AdvanceRingBufferReadIndex(&g_out_ringbuffer, result / g_out_ringbuffer.elementSizeBytes);
+			} else if (errno == EPIPE) {
+				close(fd);
+				fd = -1;
+			} else if (errno == EINTR) {
+				continue;
             } else {
                 sleep(1);
             }
