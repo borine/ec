@@ -12,6 +12,7 @@
 #include <pthread.h>
 #include <error.h>
 #include <sys/stat.h>
+#include <signal.h>
 
 #include <alsa/asoundlib.h>
 
@@ -26,7 +27,7 @@ PaUtilRingBuffer g_capture_ringbuffer;
 static pthread_t g_playback_thread;
 static pthread_t g_capture_thread;
 
-extern int g_is_quit;
+extern sig_atomic_t g_is_quit;
 
 
 static int xrun_recovery(snd_pcm_t *handle, int err)

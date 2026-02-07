@@ -38,16 +38,14 @@ const char *usage =
     "  `cat /tmp/ec.output > out.raw` to get recording audio\n"
     " Only support mono playback\n";
 
-volatile int g_is_quit = 0;
+volatile sig_atomic_t g_is_quit = 0;
 
 extern int fifo_setup(conf_t *conf);
 extern int fifo_write(void *buf, size_t frames);
 
 void int_handler(int signal)
 {
-    printf("Caught signal %d, quit...\n", signal);
-
-    g_is_quit = 1;
+    g_is_quit = signal;
 }
 
 int main(int argc, char *argv[])
@@ -248,6 +246,8 @@ int main(int argc, char *argv[])
 
         fifo_write(out, frame_size);
     }
+
+    printf("Caught signal %d, quit...\n", g_is_quit);
 
     if (fp_far)
     {

@@ -7,12 +7,13 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <errno.h>
+#include <signal.h>
 
 #include "pa_ringbuffer.h"
 #include "conf.h"
 #include "util.h"
 
-extern int g_is_quit;
+extern sig_atomic_t g_is_quit;
 
 PaUtilRingBuffer g_out_ringbuffer;
 
