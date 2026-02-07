@@ -182,7 +182,7 @@ void *playback(void *ptr)
     int wait_us = chunk_size * 1000000 / conf->rate / 4;
     while (!g_is_quit)
     {
-        int count = 0;
+        unsigned count = 0;
 
         for (int i = 0; i < 2; i++)
         {
@@ -427,7 +427,7 @@ int playback_stop()
 
 int capture_read(void *buf, size_t frames, int timeout_ms)
 {
-    while (PaUtil_GetRingBufferReadAvailable(&g_capture_ringbuffer) < frames && timeout_ms > 0)
+    while (PaUtil_GetRingBufferReadAvailable(&g_capture_ringbuffer) < (ssize_t)frames && timeout_ms > 0)
     {
         usleep(10);
         timeout_ms--;
@@ -438,7 +438,7 @@ int capture_read(void *buf, size_t frames, int timeout_ms)
 
 int capture_skip(size_t frames)
 {
-    while (PaUtil_GetRingBufferReadAvailable(&g_capture_ringbuffer) < frames)
+    while (PaUtil_GetRingBufferReadAvailable(&g_capture_ringbuffer) < (ssize_t)frames)
     {
         usleep(1000);
     }
@@ -447,7 +447,7 @@ int capture_skip(size_t frames)
 
 int playback_read(void *buf, size_t frames, int timeout_ms)
 {
-    while (PaUtil_GetRingBufferReadAvailable(&g_playback_ringbuffer) < frames && timeout_ms > 0)
+    while (PaUtil_GetRingBufferReadAvailable(&g_playback_ringbuffer) < (ssize_t)frames && timeout_ms > 0)
     {
         usleep(1000);
         timeout_ms--;

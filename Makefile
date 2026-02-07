@@ -1,7 +1,7 @@
 
 CC := gcc
 CXX := g++
-CFLAGS += -Isrc -Wall -std=gnu99
+CFLAGS += -Isrc -Wall -Wextra -Wshadow -Werror -std=gnu99
 CXXFLAGS += -Isrc -std=c++0x -Wall -Wno-sign-compare \
     -Wno-unused-local-typedefs -Winit-self -rdynamic \
     -DHAVE_POSIX_MEMALIGN
@@ -14,17 +14,12 @@ CFLAGS += -O3
 CXXFLAGS += -O3
 
 
-COMMON_OBJ = src/audio.o src/fifo.o src/pa_ringbuffer.o src/util.o
-EC_OBJ = $(COMMON_OBJ) src/ec.o
-EC_LOOPBACK_OBJ = $(COMMON_OBJ) src/ec_hw.o
+EC_OBJ = src/audio.o src/fifo.o src/pa_ringbuffer.o src/util.o src/ec.o
 
-all: ec ec_hw
+all: ec
 
 ec: $(EC_OBJ)
 	$(CXX) $(EC_OBJ) $(LDLIBS) -o ec
 
-ec_hw: $(EC_LOOPBACK_OBJ)
-	$(CXX) $(EC_LOOPBACK_OBJ) $(LDLIBS) -o ec_hw
-
 clean:
-	-rm -f src/*.o ec ec_hw
+	-rm -f src/*.o ec
